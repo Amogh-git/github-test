@@ -27,6 +27,12 @@ def main():
 
     add_parser = commands.add_parser("add", help="add a task")
     add_parser.add_argument("text", help="task description")
+    add_parser.add_argument(
+        "--priority",
+        choices=("low", "normal", "high"),
+        default="normal",
+        help="task priority (default: normal)",
+    )
     commands.add_parser("list", help="show tasks")
 
     done_parser = commands.add_parser("done", help="mark a task complete")
@@ -34,12 +40,13 @@ def main():
 
     remove_parser = commands.add_parser("remove", help="remove a task")
     remove_parser.add_argument("id", type=int, help="task number shown by list")
+    commands.add_parser("clear-done", help="remove all completed tasks")
 
     args = parser.parse_args()
     tasks = load_tasks()
 
     if args.command == "add":
-        tasks.append({"text": args.text, "done": False})
+        tasks.append({"text": args.text, "done": False, "priority": args.priority})
         save_tasks(tasks)
         print(f"Added task {len(tasks)}.")
     elif args.command == "list":
@@ -47,7 +54,8 @@ def main():
             print("No tasks yet. Add one with: python todo.py add \"your task\"")
         for number, task in enumerate(tasks, start=1):
             marker = "x" if task["done"] else " "
-            print(f"{number}. [{marker}] {task['text']}")
+            priority = task.get("priority", "normal")
+            print(f"{number}. [{marker}] [{priority}] {task['text']}")
     elif args.command in {"done", "remove"}:
         if not 1 <= args.id <= len(tasks):
             raise SystemExit(f"Task {args.id} does not exist.")
@@ -60,6 +68,11 @@ def main():
             removed = tasks.pop(args.id - 1)
             save_tasks(tasks)
             print(f"Removed: {removed['text']}")
+    elif args.command == "clear-done":
+        remaining = [task for task in tasks if not task["done"]]
+        removed_count = len(tasks) - len(remaining)
+        save_tasks(remaining)
+        print(f"Removed {removed_count} completed task(s).")
 
 
 if __name__ == "__main__":
