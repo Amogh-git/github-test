@@ -8,11 +8,9 @@ Requires Python 3. Run commands from this folder:
 
 ```powershell
 python todo.py add "Learn git status"
-python todo.py add "Practice branching" --priority high
 python todo.py list
 python todo.py done 1
 python todo.py remove 1
-python todo.py clear-done
 ```
 
 Use `python todo.py --help` to see the available commands.
